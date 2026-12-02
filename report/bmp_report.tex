@@ -31,8 +31,8 @@
 \cs_set_eq:NN \__cas_foot: \__first_foot:
 \ExplSyntaxOff
 \pagestyle{cas}
-\hypersetup{pdftitle={Nghiên cứu giải bài toán Bandwidth Minimization bằng SAT và so sánh với CP, MIP, memeo},
-  pdfauthor={Phạm Đức Hùng, Trần Nhật Hưng, hehe},unicode=true}
+\hypersetup{pdftitle={Nghiên cứu giải bài toán Bandwidth Minimization bằng SAT: so sánh mã hóa Pairwise, Order và các mô hình CP, MIP},
+  pdfauthor={Phạm Đức Hùng, Trần Nhật Hưng, Phạm Hồng Nam},unicode=true}
 \graphicspath{{../results/visualization/png/}}
 \newcommand{\code}[1]{\nolinkurl{#1}}
 \newcommand{\figreport}[4]{%
@@ -52,7 +52,7 @@
 \affiliation[1]{organization={Khoa Công nghệ Thông tin, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội},
   city={Hà Nội},country={Việt Nam}}
 \begin{abstract}
-Bài toán Bandwidth Minimization (BMP) tìm một hoán vị các đỉnh của đồ thị sao cho khoảng cách lớn nhất giữa hai đầu mút của một cạnh là nhỏ nhất. Báo cáo nghiên cứu phương pháp giải chính xác dựa trên SAT, sử dụng hai mã hóa Pairwise và Order kết hợp với hai chiến lược SAT nhiều lần và Incremental SAT. Năm kỹ thuật mã hóa ràng buộc At-Most-One được cài đặt và khảo sát gồm Binomial, Binary, Commander, Product và Sequential. Thực nghiệm sử dụng 113 đồ thị Harwell--Boeing trong dự án, với giới hạn 120 giây và 8 GiB RAM cho mỗi lượt chạy. Kết quả cho thấy Product đạt bandwidth tốt nhất quan sát được, kể cả hòa, trên 83/113 đồ thị trong nhóm AMO; Sequential có số lượt chứng minh tối ưu cao nhất trong nhóm này, với 7 lượt. Với Pairwise + Product, Incremental tìm được bandwidth nhỏ hơn SAT nhiều lần trên 77/113 đồ thị. Mã hóa Order hiện tại gặp giới hạn bộ nhớ do phần ràng buộc hoán vị có số mệnh đề bậc ba theo số đỉnh. Khi so sánh năm phương pháp SAT, IBM CP Optimizer, IBM CPLEX MIP, OR-Tools CP-SAT và Gurobi, CP đạt hoặc hòa bandwidth tốt nhất trên cả 113 đồ thị, nhưng chỉ có 6 lượt được chính phương pháp này chứng minh tối ưu. Báo cáo phân biệt chất lượng nghiệm, độ bao phủ và khả năng chứng minh tối ưu; đồng thời phân tích ảnh hưởng của chi phí dựng mô hình, cận dưới và quy tắc xử lý các lượt không thành công.
+Bài toán Bandwidth Minimization (BMP) tìm một hoán vị các đỉnh của đồ thị sao cho khoảng cách lớn nhất giữa hai đầu mút của một cạnh là nhỏ nhất. Báo cáo nghiên cứu phương pháp giải chính xác dựa trên SAT, sử dụng hai mã hóa Pairwise và Order kết hợp với hai chiến lược Repeated SAT và Incremental SAT. Năm kỹ thuật mã hóa ràng buộc At-Most-One được cài đặt và khảo sát gồm Binomial, Binary, Commander, Product và Sequential. Thực nghiệm sử dụng 113 đồ thị Harwell--Boeing trong dự án, với giới hạn 120 giây và 8 GiB RAM cho mỗi lượt chạy. Kết quả cho thấy Product đạt bandwidth tốt nhất quan sát được, kể cả hòa, trên 83/113 đồ thị trong nhóm AMO; Sequential có số lượt chứng minh tối ưu cao nhất trong nhóm này, với 7 lượt. Với Pairwise + Product, Incremental tìm được bandwidth nhỏ hơn Repeated SAT trên 77/113 đồ thị. Mã hóa Order hiện tại gặp giới hạn bộ nhớ do phần ràng buộc hoán vị có số mệnh đề bậc ba theo số đỉnh. Khi so sánh năm phương pháp SAT, IBM CP Optimizer, IBM CPLEX MIP, OR-Tools CP-SAT và Gurobi, CP đạt hoặc hòa bandwidth tốt nhất trên cả 113 đồ thị, nhưng chỉ có 6 lượt được chính phương pháp này chứng minh tối ưu. Báo cáo phân biệt chất lượng nghiệm, độ bao phủ và khả năng chứng minh tối ưu; đồng thời phân tích ảnh hưởng của chi phí dựng mô hình, cận dưới và quy tắc xử lý các lượt không thành công.
 \end{abstract}
 \begin{keywords}
 Bandwidth Minimization \sep SAT \sep Incremental SAT \sep Order encoding \sep At-Most-One \sep Constraint Programming \sep Mixed-Integer Programming
@@ -64,9 +64,7 @@ Các bài toán bố trí đồ thị xuất hiện khi cần gán vị trí cho
 
 Torres-Jimenez và cộng sự~\cite{torres2015} nghiên cứu BMP bằng thuật toán luyện kim mô phỏng biểu diễn kép DRSA. Bài báo cung cấp định nghĩa bài toán, bối cảnh ứng dụng và bộ đối chuẩn Harwell--Boeing gồm 113 trường hợp. Định hướng của nghiên cứu hiện tại là xây dựng các mô hình giải chính xác, trong đó một nghiệm khả thi và một chứng minh tối ưu là hai kết quả cần được phân biệt. Khi bị giới hạn thời gian, một phương pháp giải chính xác vẫn có thể chỉ trả về nghiệm khả thi.
 
-Báo cáo kế thừa cách trình bày và hướng nghiên cứu các mã hóa AMO từ báo cáo N-Queens giữa kỳ~\cite{hungNQueens}. Tuy nhiên, N-Queens chủ yếu yêu cầu tìm một cách đặt hậu hợp lệ, còn BMP có hàm mục tiêu cần giảm liên tục. Tìm được một hoán vị hợp lệ cho BMP tương đối dễ; cải thiện bandwidth và chứng minh không tồn tại hoán vị tốt hơn mới là nhiệm vụ khó. Vì vậy, không thể chuyển trực tiếp các kết luận về thời gian tìm nghiệm của N-Queens sang bài toán tối ưu BMP.
-
-Nghiên cứu tập trung vào ba câu hỏi: (i) kỹ thuật AMO nào hỗ trợ tốt cho mô hình Pairwise trong ngân sách hiện có; (ii) hai mã hóa Pairwise, Order và hai chiến lược SAT nhiều lần, Incremental khác nhau như thế nào; (iii) mô hình SAT đã chọn có chất lượng nghiệm, khả năng chứng minh tối ưu và nhu cầu tài nguyên ra sao khi đặt cạnh CP và MIP. Các đóng góp thực hiện trong dự án gồm mã hóa CNF, giải mã và kiểm chứng nghiệm độc lập, bộ điều khiển benchmark có giới hạn tài nguyên, cùng các bảng và biểu đồ được tạo từ dữ liệu đo thực tế.
+Nghiên cứu tập trung vào ba câu hỏi: (i) kỹ thuật AMO nào hỗ trợ tốt cho mô hình Pairwise trong ngân sách hiện có; (ii) hai mã hóa Pairwise, Order và hai chiến lược Repeated SAT, Incremental khác nhau như thế nào; (iii) mô hình SAT đã chọn có chất lượng nghiệm, khả năng chứng minh tối ưu và nhu cầu tài nguyên ra sao khi đặt cạnh CP và MIP. Các đóng góp thực hiện trong dự án gồm mã hóa CNF, giải mã và kiểm chứng nghiệm độc lập, bộ điều khiển benchmark có giới hạn tài nguyên, cùng các bảng và biểu đồ được tạo từ dữ liệu đo thực tế.
 
 \figreport{bmp_matrix_example.png}{0.81}{Ma trận kề của cùng một đường đi sáu đỉnh trước và sau khi đổi thứ tự.}{fig:example}
 
@@ -339,13 +337,13 @@ Trong công thức trên, $n^2$ mệnh đề dùng để bảo đảm dãy biế
 
 
 
-\subsection{SAT nhiều lần và Incremental SAT}
+\subsection{Repeated SAT và Incremental SAT}
 
 Để tìm bandwidth nhỏ nhất bằng SAT, nhóm sử dụng phương pháp kiểm tra lần lượt các ngưỡng $k$. Ban đầu, thuật toán tìm một hoán vị hợp lệ có bandwidth $U_0$, sau đó giảm $k$ từng đơn vị để kiểm tra xem có tồn tại hoán vị với bandwidth nhỏ hơn hay không. Nếu SAT Solver trả về SAT, nghĩa là tồn tại một hoán vị thỏa mãn ngưỡng đang xét và thuật toán tiếp tục giảm $k$. Ngược lại, nếu trả về UNSAT, nghĩa là không tồn tại hoán vị nào có bandwidth không vượt quá ngưỡng đó. Khi ngưỡng ngay trước đó có nghiệm, kết quả UNSAT cho phép khẳng định nghiệm tốt nhất đã tìm được là tối ưu.
 
 Quá trình tìm kiếm cũng có thể dừng sớm khi nghiệm hiện tại đạt đến một cận dưới đã được chứng minh. Trong các thí nghiệm khảo sát kỹ thuật mã hóa AMO và so sánh các cấu hình SAT, thuật toán sử dụng cận dừng bằng 0. Khi so sánh SAT với các phương pháp tối ưu khác, nhóm sử dụng cận dưới đồ thị $L_0$ được xác định tại Công thức~\eqref{eq:bounds}. Bộ giải SAT được sử dụng là Glucose3 thông qua giao diện \code{Solver(name="g3")} của thư viện PySAT.
 
-Hai chiến lược được khảo sát là SAT nhiều lần (Repeated SAT) và SAT tăng dần (Incremental SAT). Cả hai đều kiểm tra các ngưỡng bandwidth theo cùng một thứ tự, nhưng khác nhau ở cách quản lý công thức CNF và trạng thái của bộ giải.
+Hai chiến lược được khảo sát là Repeated SAT và Incremental SAT. Cả hai đều kiểm tra các ngưỡng bandwidth theo cùng một thứ tự, nhưng khác nhau ở cách quản lý công thức CNF và trạng thái của bộ giải.
 
 \subsubsection{Repeated SAT}
 
@@ -454,7 +452,7 @@ Trong quá trình chạy, chương trình kiểm tra thời gian và lấy mẫu
 
 Bộ nhớ được ghi nhận thông qua lượng RAM mà tiến trình sử dụng. Trong các tệp kết quả, cột \code{peak_ram_mb} biểu diễn mức bộ nhớ cao nhất quan sát được, với đơn vị thực tế là MiB (1 GiB = 1024 MiB). Vì bộ nhớ được đo theo từng khoảng thời gian, giá trị ghi nhận có thể không trùng hoàn toàn với mức sử dụng lớn nhất tức thời.
 
-Các thí nghiệm được chia thành ba phần chính. Thứ nhất, nhóm khảo sát năm kỹ thuật mã hóa AMO trên 33 đồ thị, tương ứng 165 lượt chạy. Thứ hai, nhóm so sánh bốn cấu hình SAT kết hợp Pairwise, Order, Repeated và Incremental trên 113 đồ thị, tương ứng 452 lượt chạy. Cuối cùng, nhóm so sánh năm phương pháp SAT, CP, MIP, CP-SAT và Gurobi trên toàn bộ 113 đồ thị, tương ứng 565 lượt chạy. Như vậy, bộ kết quả gồm tổng cộng 1182 lượt thực nghiệm.
+Các thí nghiệm được chia thành ba phần chính. Thứ nhất, nhóm khảo sát năm kỹ thuật mã hóa AMO trên 113 đồ thị, tương ứng 565 lượt chạy. Thứ hai, nhóm so sánh bốn cấu hình SAT kết hợp Pairwise, Order, Repeated và Incremental trên 113 đồ thị, tương ứng 452 lượt chạy. Cuối cùng, nhóm so sánh năm phương pháp SAT, CP, MIP, CP-SAT và Gurobi trên toàn bộ 113 đồ thị, tương ứng 565 lượt chạy. Như vậy, bộ kết quả gồm tổng cộng 1582 lượt thực nghiệm.
 
 \subsection{Trạng thái kết quả và kiểm chứng nghiệm}
 
@@ -826,8 +824,6 @@ Kho mã được cấu hình trong dự án là
 Trong quá trình chuẩn bị bản thảo này, tác giả đã sử dụng các mô hình ngôn ngữ lớn (OpenAI ChatGPT và Google Gemini) nhằm hỗ trợ rà soát ngữ pháp, cấu trúc hóa văn bản và định dạng mã nguồn LaTeX. Sau quá trình sinh bản thảo ban đầu, tác giả đã trực tiếp kiểm tra, xác thực toàn bộ các công thức toán học, mã nguồn thuật toán, dữ liệu bảng biểu thực nghiệm và hình vẽ, đồng thời chịu toàn bộ trách nhiệm về tính trung thực và độ chính xác của bài báo cáo.
 
 \begin{thebibliography}{99}
-\bibitem{hungNQueens}
-Phạm Đức Hùng, \emph{Nghiên cứu Giải Bài toán NQueens bằng SAT: Đánh giá Thực nghiệm 5 Kỹ thuật Mã hóa CNF và So sánh Đa Mô hình với ILP và CP}, báo cáo giữa kỳ do tác giả cung cấp, tệp \code{NQueens.pdf}, 12 trang.
 \bibitem{torres2015}
 J. Torres-Jimenez, I. Izquierdo-Marquez, A. Garcia-Robledo, A. Gonzalez-Gomez, J. Bernal, R. N. Kacker,
 A dual representation simulated annealing algorithm for the bandwidth minimization problem on graphs,
@@ -858,4 +854,42 @@ IBM, \emph{Emphasizing feasibility and optimality}, tài liệu tham số MIP.
 Gurobi Optimization, \emph{Parameter Guidelines}, tài liệu chính thức.
 \url{https://docs.gurobi.com/projects/optimizer/en/current/concepts/parameters/guidelines.html}. Truy cập ngày 18/11/2026.
 \end{thebibliography}
+
+\section*{Phân công công việc thực hiện của nhóm}
+Bảng~\ref{tab:work-assignment} tổng hợp chi tiết nội dung công việc mà từng thành viên trong nhóm đã đảm nhận và hoàn thành trong quá trình thực hiện bài tập lớn.
+
+\begin{table}[pos=H]
+\centering
+\caption{Bảng phân công công việc chi tiết của từng thành viên trong nhóm.}
+\label{tab:work-assignment}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{clc>{\raggedright\arraybackslash}p{0.50\linewidth}c}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Công việc thực hiện chi tiết} & \textbf{Đóng góp} \\
+\midrule
+1 & Trần Nhật Hưng & 24021507 &
+\textbf{Phụ trách nhóm \code{solvers}, benchmark Nhóm 3 và slide:}
+\newline\textbullet~Thiết kế khung kết quả, kiểm chứng nghiệm và trừ thời gian dựng mô hình thống nhất cho nhóm bộ giải đối chứng (\code{src/solvers/common.py}).
+\newline\textbullet~Cài đặt bốn bộ giải chính xác thuộc hai họ CP và MIP: OR-Tools CP-SAT (\code{cpsat.py}), IBM CPLEX CP Optimizer (\code{cplex_cp.py}), IBM CPLEX MIP (\code{cplex_mip.py}) và Gurobi (\code{gurobi.py}); tích hợp cận dưới $L_0$ và cấu hình ưu tiên cận dưới (\code{MIPFocus=3}, \code{emphasis.mip=3}).
+\newline\textbullet~Xây dựng kịch bản chạy, kiểm định và trực quan hóa thực nghiệm đối chứng Nhóm 3 trên 113 đồ thị (\code{benchmark_group3.py}, \code{validate_group3_csv.py}, \code{run_solver.py}, \code{group3_visualization.ipynb}).
+\newline\textbullet~Chuẩn bị 113 đồ thị Harwell--Boeing, biên soạn \code{README.md}, hoàn thiện phần mô tả mô hình đối chứng trong báo cáo và thiết kế slide trình bày bảo vệ. & 34\% \\
+\midrule
+2 & Phạm Đức Hùng & 24021499 &
+\textbf{Phụ trách phần \code{encodings} và thuyết trình:}
+\newline\textbullet~Xây dựng module đọc/chuẩn hóa đồ thị vô hướng đơn (\code{src/graph.py}), kiểm chứng nghiệm độc lập (\code{src/verify.py}) và tính cận dưới đồ thị $L_0$ (\code{src/graph_bounds.py}).
+\newline\textbullet~Cài đặt hai mô hình mã hóa SAT cho BMP gồm Pairwise (\code{src/encodings/bmp/pairwise.py}) và Order (\code{order.py}) kèm hàm giải mã mô hình.
+\newline\textbullet~Cài đặt năm kỹ thuật mã hóa ràng buộc At-Most-One (\code{src/encodings/cardinality/}): Binomial, Binary, Commander, Product và Sequential.
+\newline\textbullet~Triển khai hai chiến lược tìm kiếm ngưỡng với PySAT Glucose3: Repeated SAT (\code{repeated.py}) và Incremental SAT (\code{incremental.py}).
+\newline\textbullet~Biên soạn nội dung cơ sở toán học, mã hóa SAT trong báo cáo và trực tiếp thuyết trình báo cáo dự án. & 34\% \\
+\midrule
+3 & Phạm Hồng Nam & 24021579 &
+\textbf{Phụ trách benchmark SAT/AMO và phân tích dữ liệu:}
+\newline\textbullet~Thiết kế khung chạy benchmark cô lập tiến trình, giới hạn 120 giây, trần bộ nhớ 8 GiB và giám sát Peak RSS theo chu kỳ (\code{results/benchmark/benchmark_sat.py}).
+\newline\textbullet~Cài đặt kịch bản benchmark và kiểm định dữ liệu CSV cho khảo sát AMO và Nhóm 1 (\code{benchmark_amo.py}, \code{benchmark_group1.py} cùng các worker, \code{validate_amo_csv.py}, \code{validate_group1_csv.py}).
+\newline\textbullet~Thực thi các cấu hình SAT/AMO trên 113 đồ thị và tổng hợp bộ dữ liệu kết quả CSV (\code{results/data/}).
+\newline\textbullet~Trực quan hóa các biểu đồ phân tích AMO, Nhóm 1 (\code{amo_visualization.ipynb}, \code{group1_visualization.ipynb}) và tổng hợp số liệu kết quả thực nghiệm cho báo cáo. & 32\% \\
+\bottomrule
+\end{tabular}
+\end{table}
 \end{document}

@@ -8,8 +8,16 @@ __pycache__/
 env/
 venv/
 
-# Logs & Temporary Data
+# Logs, Temporary Data & LaTeX Build Artifacts
 *.log
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
 *.csv
 !results/data/*.csv
 *.cnf
@@ -23,3 +31,4 @@ venv/
 *.md
 !README.md
 *.pdf
+!report/*.pdf
