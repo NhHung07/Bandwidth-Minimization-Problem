@@ -79,7 +79,7 @@ BMP/
 │   └── search/                         # Các chiến lược tìm kiếm bandwidth tối ưu
 │       ├── common.py                   # Quản lý ngưỡng tìm kiếm (cận dưới LB, cận trên UB)
 │       ├── repeated.py                 # Repeated SAT (giải lặp nhiều lần độc lập)
-│       └── incremental.py              # Incremental SAT (sử dụng CaDiCaL Solver với Assumptions)
+│       └── incremental.py              # Incremental SAT (sử dụng Glucose3 với append_formula tăng dần)
 ├── requirements.txt                    # Danh sách các thư viện phụ thuộc
 └── README.md
 ```
@@ -105,8 +105,8 @@ BMP/
   4. *2D Product*: Sắp xếp dạng lưới 2 chiều $p \times q$.
   5. *Sequential Counter*: Dãy biến phụ tích lũy tuần tự.
 * **Chiến lược Tìm kiếm Bandwidth**:
-  * **Repeated SAT**: Khởi tạo lại solver cho mỗi giá trị băng thông thử nghiệm.
-  * **Incremental SAT**: Giữ nguyên tri thức mệnh đề học được (Learned Clauses) qua các lượt thử nghiệm bằng solver **CaDiCaL** (`python-sat`) kết hợp kỹ thuật giả định (**Assumptions**).
+  * **Repeated SAT**: Xây dựng lại toàn bộ công thức CNF và khởi tạo lại solver **Glucose3** (`Solver(name="g3")` trong `python-sat`) cho mỗi ngưỡng băng thông thử nghiệm.
+  * **Incremental SAT**: Khởi tạo một solver **Glucose3** (`Solver(name="g3")` trong `python-sat`) duy nhất, giữ nguyên tri thức mệnh đề học được (Learned Clauses) qua các lượt siết ngưỡng $k$ giảm dần bằng cách bổ sung mệnh đề mới qua `append_formula`.
 
 ---
 
